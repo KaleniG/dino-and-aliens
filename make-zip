@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Packs this folder together with the game's installer into dist/, for playing on
+# another computer: ./make-zip dino_demo.exe
+set -euo pipefail
+
+demo="84b6d9a62c236acd8f995992e0bc1529bcb8c90b7410be84aae34aef921a8e6b"
+full="97487087f9e15675c0f5614b25e8aad14ed7cc20c3f6fd847a83314a5434225e"
+
+[ "$#" -gt 0 ] || { echo "Usage: ./make-zip dino_demo.exe [dino_and_aliens-setup.exe]" >&2; exit 2; }
+here="$(cd "$(dirname "$0")" && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+folder="$work/dino-and-aliens"
+mkdir -p "$folder/nix" "$here/dist"
+kind=demo
+
+# Only the two original installers, unchanged; nothing else ends up in there by accident.
+for file in "$@"; do
+  case "$(sha256sum "$file" | cut -d' ' -f1)" in
+    "$demo") cp "$file" "$folder/dino_demo.exe" ;;
+    "$full") cp "$file" "$folder/dino_and_aliens-setup.exe"; kind=full ;;
+    *) echo "make-zip: $file is not one of the game's original installers" >&2; exit 1 ;;
+  esac
+done
+chmod 644 "$folder"/*.exe
+
+cd "$here"
+cp README.md LICENSE dino-and-aliens icon.png package.nix flake.nix flake.lock make-zip "$folder/"
+cp nix/module.nix "$folder/nix/"
+rm -f "dist/dino-and-aliens-$kind.zip"
+(cd "$work" && zip -qr9 "$here/dist/dino-and-aliens-$kind.zip" dino-and-aliens)
+echo "dist/dino-and-aliens-$kind.zip"
+if [ "$kind" = full ]; then
+  echo "For your own computers only: the full version's license doesn't allow passing it on."
+fi
