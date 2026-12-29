@@ -1,6 +1,6 @@
-<img src="icon.png" width="96" align="right" alt="">
+<p align="center"><img src="icon.png" width="128" alt=""></p>
 
-# Dino and Aliens
+<h1 align="center">Dino and Aliens</h1>
 
 *Dino and Aliens* is a small 3D game by NevoSoft from 2004: a bomb-throwing dinosaur, a
 flying saucer in his pineapple garden, and a lot of crates to push. It was made for
