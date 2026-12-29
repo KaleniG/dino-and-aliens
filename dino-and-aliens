@@ -51,8 +51,8 @@ Usage: dino-and-aliens [command]
   status             show what is installed where
   remove             delete the game, its progress and everything made here
 
-Without FILE, the installers are looked for next to this script, in the current
-folder and in your Downloads.
+Without FILE, the installers are looked for in the folder Game, next to this script, in the
+current folder and in your Downloads.
 USAGE
 }
 
@@ -84,7 +84,7 @@ find_file() { # NAME [PATH GIVEN BY THE USER]
     printf '%s\n' "$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
     return
   fi
-  for f in "$here/$1" "$here/../$1" "$PWD/$1" "$HOME/Downloads/$1"; do
+  for f in "$here/Game/$1" "$here/$1" "$here/../$1" "$PWD/Game/$1" "$PWD/$1" "$HOME/Downloads/$1"; do
     if [ -f "$f" ]; then printf '%s\n' "$(cd "$(dirname "$f")" && pwd)/$1"; return; fi
   done
   die "$1 not found. Run: $me ${3:-install} /path/to/$1"

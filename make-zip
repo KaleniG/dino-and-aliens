@@ -1,35 +1,35 @@
 #!/usr/bin/env bash
-# Packs this folder together with the game's installer into dist/, for playing on
-# another computer: ./make-zip dino_demo.exe
+# Packs this folder into "Dino and Aliens.zip", with the original game, unpacked, in the folder
+# Game, for playing on another computer:
+#   ./make-zip dino_demo.exe [dino_and_aliens-setup.exe] [FOLDER FOR THE ZIP]
 set -euo pipefail
 
-demo="84b6d9a62c236acd8f995992e0bc1529bcb8c90b7410be84aae34aef921a8e6b"
-full="97487087f9e15675c0f5614b25e8aad14ed7cc20c3f6fd847a83314a5434225e"
-
-[ "$#" -gt 0 ] || { echo "Usage: ./make-zip dino_demo.exe [dino_and_aliens-setup.exe]" >&2; exit 2; }
 here="$(cd "$(dirname "$0")" && pwd)"
+to="$here/dist"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-folder="$work/dino-and-aliens"
-mkdir -p "$folder/nix" "$here/dist"
-kind=demo
+mkdir -p "$work/Game" "$work/nix"
+found=""
 
-# Only the two original installers, unchanged; nothing else ends up in there by accident.
 for file in "$@"; do
+  if [ -d "$file" ]; then to="$(cd "$file" && pwd)"; continue; fi
+  # Only the original game, unchanged; nothing else ends up in there by accident.
   case "$(sha256sum "$file" | cut -d' ' -f1)" in
-    "$demo") cp "$file" "$folder/dino_demo.exe" ;;
-    "$full") cp "$file" "$folder/dino_and_aliens-setup.exe"; kind=full ;;
-    *) echo "make-zip: $file is not one of the game's original installers" >&2; exit 1 ;;
+    84b6d9a62c236acd8f995992e0bc1529bcb8c90b7410be84aae34aef921a8e6b) cp "$file" "$work/Game/dino_demo.exe" ;;
+    97487087f9e15675c0f5614b25e8aad14ed7cc20c3f6fd847a83314a5434225e)
+      cp "$file" "$work/Game/dino_and_aliens-setup.exe"
+      echo "For your own computers only: the full version's license doesn't allow passing it on." ;;
+    *) echo "make-zip: $file is not the original game" >&2; exit 1 ;;
   esac
+  found=yes
 done
-chmod 644 "$folder"/*.exe
+[ -n "$found" ] || { echo 'Usage: ./make-zip dino_demo.exe [dino_and_aliens-setup.exe] [FOLDER]' >&2; exit 2; }
+chmod -R u+rwX,go+rX "$work/Game"
 
 cd "$here"
-cp README.md LICENSE dino-and-aliens icon.png package.nix flake.nix flake.lock make-zip "$folder/"
-cp nix/module.nix "$folder/nix/"
-rm -f "dist/dino-and-aliens-$kind.zip"
-(cd "$work" && zip -qr9 "$here/dist/dino-and-aliens-$kind.zip" dino-and-aliens)
-echo "dist/dino-and-aliens-$kind.zip"
-if [ "$kind" = full ]; then
-  echo "For your own computers only: the full version's license doesn't allow passing it on."
-fi
+cp README.md LICENSE dino-and-aliens icon.png package.nix flake.nix flake.lock make-zip "$work/"
+cp nix/module.nix "$work/nix/"
+mkdir -p "$to"
+rm -f "$to/Dino and Aliens.zip"
+(cd "$work" && zip -qr9 "$to/Dino and Aliens.zip" .)
+echo "$to/Dino and Aliens.zip"

@@ -21,7 +21,7 @@ Home Manager, an app menu entry and an icon. The game's own files are not change
 ## What you need
 
 One of the game's two original installers. They are not in the git repository; the zip
-version of this folder has one or both next to this README.
+version of this project has one or both in the folder `Game`.
 
 | File | What it is | SHA-256 |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ sudo apt install wine wine32:i386 cabextract curl
 Then, in the folder with this README:
 
 ```sh
-./dino-and-aliens install dino_and_aliens-setup.exe
+./dino-and-aliens install    # with the installer behind it, if it is not in Game or Downloads
 ./dino-and-aliens menu    # adds it to your app menu
 ./dino-and-aliens         # starts it
 ```
@@ -261,5 +261,5 @@ and 11.23 on Arch.
 - Internet Explorer 8 belongs to Microsoft. It is not included; the script downloads it
   from Microsoft's own server.
 
-`./make-zip dino_demo.exe` packs this folder together with the demo into a zip in `dist/`
+`./make-zip dino_demo.exe` packs this project together with the demo into a zip in `dist/`
 (needs `zip`).
